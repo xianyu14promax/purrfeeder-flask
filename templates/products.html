@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block content %}
+<main class="container">
+  <div class="breadcrumb"><a href="{{ url_for('views.home') }}">{{ t.nav_home }}</a><span>/</span>{{ t.products_breadcrumb }}</div>
+
+  <div id="productApp"
+       data-category="{{ filters.category }}"
+       data-pet="{{ filters.pet }}"
+       data-multi="{{ filters.multi }}"
+       data-cap="{{ filters.cap }}"
+       data-sort="{{ filters.sort }}"
+       data-order="{{ filters.order }}"
+       data-q="{{ filters.q }}"
+       data-page="{{ page }}"
+       data-pages="{{ pages }}">
+
+    <!-- 分类标签 -->
+    <div class="tabs" id="tabs">
+      {% for tab in tabs %}
+      <a class="tab {{ 'active' if tab.active else '' }}" href="{{ tab.url }}" data-cat="{{ tab.key }}">{{ tab.label }}</a>
+      {% endfor %}
+    </div>
+
+    <!-- 筛选栏 -->
+    <form class="filter-bar" id="filterForm" action="{{ url_for('views.products') }}" method="get">
+      <input type="hidden" name="cat" value="{{ filters.category }}">
+      <input type="hidden" name="sort" value="{{ filters.sort }}">
+      <input type="hidden" name="order" value="{{ filters.order }}">
+      {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+      <div class="filters-left">
+        <div class="filter-item">
+          <label for="petFilter">{{ t.filter_pet }}</label>
+          <select id="petFilter" name="pet">
+            <option value="全部" {{ 'selected' if filters.pet == '全部' else '' }}>{{ t.opt_all }}</option>
+            <option value="猫" {{ 'selected' if filters.pet == '猫' else '' }}>{{ t.opt_cat }}</option>
+            <option value="狗" {{ 'selected' if filters.pet == '狗' else '' }}>{{ t.opt_dog }}</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label for="multiFilter">{{ t.filter_multi }}</label>
+          <select id="multiFilter" name="multi">
+            <option value="全部" {{ 'selected' if filters.multi == '全部' else '' }}>{{ t.opt_all }}</option>
+            <option value="单宠" {{ 'selected' if filters.multi == '单宠' else '' }}>{{ t.opt_single }}</option>
+            <option value="多宠" {{ 'selected' if filters.multi == '多宠' else '' }}>{{ t.opt_multi }}</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label for="capFilter">{{ t.filter_cap }}</label>
+          <select id="capFilter" name="cap">
+            <option value="全部" {{ 'selected' if filters.cap == '全部' else '' }}>{{ t.opt_all }}</option>
+            <option value="3L 以下" {{ 'selected' if filters.cap == '3L 以下' else '' }}>{{ t.cap_under3 }}</option>
+            <option value="3-5L" {{ 'selected' if filters.cap == '3-5L' else '' }}>{{ t.cap_3_5 }}</option>
+            <option value="5L 以上" {{ 'selected' if filters.cap == '5L 以上' else '' }}>{{ t.cap_over5 }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="sorts" id="sorts">
+        <button class="sort-btn {{ 'active' if filters.sort == 'sales' else '' }}" data-sort="sales" type="button">{{ t.sort_sales }} <span class="arrow" data-arrow="sales">{{ arrows.sales }}</span></button>
+        <button class="sort-btn {{ 'active' if filters.sort == 'price' else '' }}" data-sort="price" type="button">{{ t.sort_price }} <span class="arrow" data-arrow="price">{{ arrows.price }}</span></button>
+        <button class="sort-btn {{ 'active' if filters.sort == 'new' else '' }}" data-sort="new" type="button">{{ t.sort_new }} <span class="arrow" data-arrow="new">{{ arrows.new }}</span></button>
+      </div>
+      <noscript><button class="sort-btn" type="submit">筛选</button></noscript>
+    </form>
+
+    <!-- 产品列表（后端首屏渲染，后续筛选/排序/分页由 API 更新） -->
+    <div class="product-grid" id="productGrid" aria-live="polite">
+      {% if products %}
+        {% for p in products %}
+        <article class="card" data-product-id="{{ p.id }}">
+          <a class="card-img" href="{{ p.url }}" aria-label="{{ p.display_name }}">
+            <img src="{{ p.img_url }}" alt="{{ p.display_name }}" loading="lazy">
+            {% if p.badge %}<span class="card-badge">{{ p.badge }}</span>{% endif %}
+          </a>
+          <a class="card-title" href="{{ p.url }}">{{ p.display_name }}</a>
+          <div class="card-price">${{ '%.2f'|format(p.price) }}{% if p.origin_price %} <span class="price-origin">${{ '%.2f'|format(p.origin_price) }}</span>{% endif %}</div>
+          <div class="stars" aria-label="评分 {{ p.rating }} 分">
+            {% for _ in range(5) %}<svg viewBox="0 0 24 24" fill="#E07A5F" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1L12 2z"/></svg>{% endfor %}
+            <span class="rating-text">{{ p.rating }}</span>
+          </div>
+          <button class="add-cart" type="button" data-product-id="{{ p.id }}" data-variant="{{ '深青绿 · 3L' if p.id == 1 else '' }}">{{ t.add_cart }}</button>
+        </article>
+        {% endfor %}
+      {% else %}
+        <p class="empty-state">{{ t.empty_products }}</p>
+      {% endif %}
+    </div>
+
+    <!-- 分页（后端首屏渲染，JS 拦截后走 API） -->
+    <nav class="pagination" id="pagination" aria-label="{{ t.pagination_label }}">
+      {% if prev_url %}
+        <a class="page-btn" href="{{ prev_url }}" data-page="prev">{{ t.pagination_prev }}</a>
+      {% else %}
+        <button class="page-btn" type="button" data-page="prev" disabled>{{ t.pagination_prev }}</button>
+      {% endif %}
+      {% for item in pagination %}
+        <a class="page-btn {{ 'active' if item.active else '' }}" href="{{ item.url }}" data-page="{{ item.num }}" {% if item.active %}aria-current="page"{% endif %}>{{ item.num }}</a>
+      {% endfor %}
+      {% if next_url %}
+        <a class="page-btn" href="{{ next_url }}" data-page="next">{{ t.pagination_next }}</a>
+      {% else %}
+        <button class="page-btn" type="button" data-page="next" disabled>{{ t.pagination_next }}</button>
+      {% endif %}
+    </nav>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/page-products.js') }}"></script>
+{% endblock %}

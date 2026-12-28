@@ -1,0 +1,250 @@
+/* Dynamic-site additions. Keeps the original PurrFeeder visual language. */
+
+select.lang-btn {
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0 8px;
+  max-width: 112px;
+}
+
+a.cart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  position: relative;
+}
+
+.tabs a.tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.sort-btn .arrow {
+  font-size: 10px;
+  margin-left: 2px;
+  opacity: .9;
+}
+
+.product-grid.is-loading {
+  opacity: .55;
+  pointer-events: none;
+  transition: opacity .18s ease;
+}
+
+.product-grid .empty-state {
+  grid-column: 1 / -1;
+  padding: 56px 16px;
+  text-align: center;
+  color: #4F6664;
+  font-size: 15px;
+}
+
+.pagination .page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.pagination .page-btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+a.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* Form feedback used by login / cart / account */
+.form-msg {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #B4452F;
+  min-height: 18px;
+}
+
+.form-msg.ok { color: #2F6B52; }
+
+/* Cookie consent */
+.cookie-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cookie-card {
+  pointer-events: auto;
+  width: min(1120px, 100%);
+  background: #fff;
+  border: 1px solid var(--line, #E5E0D5);
+  border-radius: 16px;
+  box-shadow: 0 14px 40px rgba(23, 43, 54, .16);
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.cookie-copy {
+  flex: 1 1 420px;
+  color: #3F4B55;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.cookie-copy strong {
+  display: block;
+  color: #1F2A2E;
+  font-size: 15px;
+  margin-bottom: 2px;
+}
+
+.cookie-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cookie-btn {
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  border: 1px solid #CFC7B8;
+  background: #fff;
+  color: #1F2A2E;
+}
+
+.cookie-btn.primary {
+  background: #2F5D5B;
+  border-color: #2F5D5B;
+  color: #fff;
+}
+
+.cookie-btn:hover { filter: brightness(.97); }
+
+.cookie-link {
+  color: #2F5D5B;
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+/* Small utility for async-disabled buttons */
+button[disabled] { cursor: not-allowed; }
+
+/* Product detail additions */
+.detail-desc {
+  margin: 14px 0 0;
+  color: #4F6664;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.related-section {
+  margin: 40px 0 8px;
+}
+
+.related-section .section-title {
+  margin: 0 0 16px;
+  font-size: 22px;
+  color: #1F2A2E;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.related-grid .card {
+  padding: 12px;
+}
+
+.related-grid .card-img {
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.related-grid .card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 860px) {
+  .related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Home KOL summary dialog */
+.kol-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(18, 32, 38, .48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.kol-dialog {
+  position: relative;
+  width: min(480px, 100%);
+  background: #fff;
+  border-radius: 18px;
+  padding: 26px 26px 22px;
+  box-shadow: 0 20px 60px rgba(15, 30, 35, .28);
+  color: #1F2A2E;
+}
+.kol-dialog h3 { margin: 4px 0 10px; font-size: 20px; }
+.kol-dialog p { margin: 0 0 10px; color: #3F4B55; line-height: 1.7; font-size: 14.5px; }
+.kol-dialog-eyebrow { font-size: 12px; color: #4F7A6E; letter-spacing: .08em; font-weight: 700; }
+.kol-dialog-note { color: #6B7B80 !important; font-size: 13px !important; }
+.kol-dialog-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #F3F0E8;
+  color: #1F2A2E;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.kol-dialog-ok { margin-top: 6px; }
+
+.coupon-hint.ok { color: #2F6B52; }
+.coupon-hint.err { color: #B4452F; }
+
+.field input.invalid,
+.field select.invalid,
+.field textarea.invalid {
+  border-color: #B4452F !important;
+  box-shadow: 0 0 0 2px rgba(180, 69, 47, .12);
+}
+
+button.back-btn { cursor: pointer; }

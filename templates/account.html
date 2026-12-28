@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% block content %}
+<main class="container">
+  <!-- 未登录引导 -->
+  <section class="acct-gate" id="acctGate" {{ 'hidden' if current_user else '' }}>
+    <span class="eyebrow">我的账户</span>
+    <h1>登录后查看你的订单与设置</h1>
+    <p>登录即可查看订单与物流、提交退换或保修申请、保存收货地址，并管理隐私模式与邮件订阅。还没有账户？注册只需 30 秒。</p>
+    <div class="acct-gate-actions">
+      <a class="primary" href="{{ url_for('views.login', next='/account') }}">立即登录</a>
+      <a class="ghost" href="{{ url_for('views.login', next='/account') }}#register">注册新账户</a>
+    </div>
+  </section>
+
+  <!-- 已登录 -->
+  <div class="acct-layout" id="acctApp" {{ '' if current_user else 'hidden' }}>
+    <aside class="acct-side">
+      <div class="acct-user">
+        <span class="acct-avatar" id="acctAvatar" aria-hidden="true">{{ (current_user.name or '用')[0] if current_user else '用' }}</span>
+        <div>
+          <b id="acctName">{{ current_user.name if current_user else '—' }}</b>
+          <small id="acctEmail">{{ current_user.email if current_user else '—' }}</small>
+        </div>
+      </div>
+      <nav class="acct-nav" aria-label="账户导航">
+        <a href="#orders" class="active">订单与物流追踪</a>
+        <a href="#returns">退换与保修申请</a>
+        <a href="#address">地址与支付方式</a>
+        <a href="#privacy">隐私设置</a>
+      </nav>
+      <button class="acct-logout" id="acctLogout" type="button">退出登录</button>
+    </aside>
+
+    <div class="acct-main">
+      <!-- 订单（后端渲染） -->
+      <section class="acct-panel" id="orders">
+        <h2>订单与物流追踪</h2>
+        <p class="sub">这里显示当前账户名下的订单；发货后会同步物流单号与配送进度（演示）。</p>
+        <div id="ordersList">
+          {% if orders %}
+            {% for o in orders %}
+            <article class="order-card">
+              <div class="order-head">
+                <b>订单 {{ o.order_no }}</b>
+                <span class="order-status">{{ o.status }}</span>
+                <span>{{ o.created_at[:16] if o.created_at else '' }}</span>
+              </div>
+              <ul class="order-items">
+                {% for it in o['items'] %}
+                <li><span>{{ it.name }}{% if it.variant %} · {{ it.variant }}{% endif %} × {{ it.qty }}</span><span>${{ '%.2f'|format(it.line_total) }}</span></li>
+                {% endfor %}
+              </ul>
+              <div class="order-foot">
+                <span>{{ o.payment_name }}{% if o.email %} · {{ o.email }}{% endif %}</span>
+                <b>${{ '%.2f'|format(o.total) }}</b>
+              </div>
+              <div class="timeline" aria-label="物流进度">
+                {% for name in ['已下单', '已发货', '运输中', '已签收'] %}
+                <div class="tl-step {{ 'done' if loop.index0 <= o.status_index else '' }}">{{ name }}</div>
+                {% endfor %}
+              </div>
+              <div class="order-track">
+                {% if o.status_index >= 1 %}物流单号：{{ o.tracking_no }}{% else %}发货后将生成物流单号并同步到这里（演示）{% endif %}
+              </div>
+            </article>
+            {% endfor %}
+          {% else %}
+            <div class="acct-empty">
+              <b>还没有订单</b><br>
+              去挑一台喂食器，下单后就能在这里查看订单与物流进度。
+              <br><a href="{{ url_for('views.products') }}">去逛逛产品</a>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- 退换保修 -->
+      <section class="acct-panel" id="returns">
+        <h2>退换与保修申请</h2>
+        <p class="sub">30 天无理由退换，两年质保。提交后客服会在 1–2 个工作日内审核，详见 <a href="{{ url_for('views.policy') }}#returns" style="color:var(--ink);text-decoration:underline">退换政策</a>。</p>
+        <form class="acct-form" id="returnForm" novalidate>
+          <div class="field">
+            <label for="returnOrder">订单号 <em>*</em></label>
+            <select id="returnOrder">
+              {% if orders %}
+                {% for o in orders %}<option value="{{ o.order_no }}">{{ o.order_no }}（${{ '%.2f'|format(o.total) }}）</option>{% endfor %}
+              {% else %}
+                <option value="">暂无订单，请先下单</option>
+              {% endif %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="returnType">申请类型 <em>*</em></label>
+            <select id="returnType">
+              <option value="退货">退货（30 天内无理由）</option>
+              <option value="换货">换货</option>
+              <option value="保修">两年质保维修</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="returnReason">申请原因 <em>*</em></label>
+            <textarea id="returnReason" placeholder="请简要描述问题，例如：出粮口偶尔卡粮 / 想更换颜色 / 不再需要"></textarea>
+          </div>
+          <div class="actions"><button class="acct-btn" type="submit" id="returnSubmit">提交申请</button></div>
+        </form>
+        <div class="return-list" id="returnsList">
+          {% if returns %}
+            {% for r in returns %}
+            <div class="return-item">
+              <b>{{ r.return_no }}</b> · {{ r.type }} · <span style="color:var(--ink);font-weight:700">{{ r.status }}</span><br>
+              订单 {{ r.order_no }} · {{ r.created_at[:16] if r.created_at else '' }}<br>
+              原因：{{ r.reason }}
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="acct-empty" style="margin-top:12px">暂无退换或保修申请。</div>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- 地址与支付 -->
+      <section class="acct-panel" id="address">
+        <h2>地址与支付方式</h2>
+        <p class="sub">保存的地址会在下次结算时自动回填；支付方式仅记录你的偏好，演示环境不会扣款。</p>
+        <form class="acct-form" id="acctAddressForm" novalidate>
+          <div class="field">
+            <label for="fName">姓名 <em>*</em></label>
+            <input id="fName" type="text" placeholder="收货人姓名" autocomplete="name" value="{{ address.fName|default('') }}">
+          </div>
+          <div class="field">
+            <label for="fPhone">电话 <em>*</em></label>
+            <input id="fPhone" type="tel" placeholder="联系电话" autocomplete="tel" value="{{ address.fPhone|default('') }}">
+          </div>
+          <div class="field full">
+            <label for="fEmail">邮箱 <em>*</em></label>
+            <input id="fEmail" type="email" placeholder="name@example.com" autocomplete="email" value="{{ address.fEmail|default('') }}">
+          </div>
+          <div class="field">
+            <label for="fCountry">国家 / 地区</label>
+            <select id="fCountry" autocomplete="country-name">
+              <option value="美国" {{ 'selected' if address.fCountry|default('美国') != '加拿大' else '' }}>美国</option>
+              <option value="加拿大" {{ 'selected' if address.fCountry|default('') == '加拿大' else '' }}>加拿大</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fState">州 / 省 <em>*</em></label>
+            <input id="fState" type="text" placeholder="如 California / 安大略省" autocomplete="address-level1" value="{{ address.fState|default('') }}">
+          </div>
+          <div class="field">
+            <label for="fCity">城市 <em>*</em></label>
+            <input id="fCity" type="text" placeholder="输入城市" autocomplete="address-level2" value="{{ address.fCity|default('') }}">
+          </div>
+          <div class="field">
+            <label for="fZip">邮编 <em>*</em></label>
+            <input id="fZip" type="text" placeholder="输入邮编" autocomplete="postal-code" value="{{ address.fZip|default('') }}">
+          </div>
+          <div class="field full">
+            <label for="fAddr">详细地址 <em>*</em></label>
+            <input id="fAddr" type="text" placeholder="街道、门牌号、公寓/单元" autocomplete="street-address" value="{{ address.fAddr|default('') }}">
+          </div>
+          <div class="field full">
+            <label>常用支付方式</label>
+            <div class="pay-pref" role="radiogroup" aria-label="常用支付方式">
+              <label><input type="radio" name="payPref" value="paypal" {{ 'checked' if prefs.pay_pref|default('paypal') == 'paypal' else '' }}> PayPal</label>
+              <label><input type="radio" name="payPref" value="stripe" {{ 'checked' if prefs.pay_pref|default('') == 'stripe' else '' }}> Stripe</label>
+              <label><input type="radio" name="payPref" value="apple" {{ 'checked' if prefs.pay_pref|default('') == 'apple' else '' }}> Apple Pay</label>
+            </div>
+          </div>
+          <div class="actions"><button class="acct-btn" type="submit" id="addressSubmit">保存地址与偏好</button></div>
+          <div class="form-msg" id="addressMsg" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <!-- 隐私设置 -->
+      <section class="acct-panel" id="privacy">
+        <h2>隐私设置</h2>
+        <p class="sub">控制摄像头识别方式、邮件订阅与 Cookie 偏好。更多说明见 <a href="{{ url_for('views.policy') }}#privacy" style="color:var(--ink);text-decoration:underline">隐私政策</a>。</p>
+
+        <div class="setting-row">
+          <div>
+            <h3>隐私模式</h3>
+            <p id="acctPrivacyDesc">开启后摄像头画面只在设备本地识别，不上传云端。可在 <a href="{{ url_for('views.product_detail', product_id=1) }}#privacyCard">详情页隐私模式演示</a> 查看效果。</p>
+          </div>
+          <div class="setting-ctl">
+            <span id="acctPrivacyLabel">{{ '已开启' if prefs.privacy_mode else '已关闭' }}</span>
+            <button class="switch" id="acctPrivacySwitch" type="button" role="switch" aria-checked="{{ 'true' if prefs.privacy_mode else 'false' }}" aria-label="隐私模式开关"></button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <h3>早鸟通知与邮件订阅</h3>
+            <p id="acctSubDesc">订阅后第一时间收到发货进度、补货通知与多宠喂养小贴士，可随时取消。</p>
+          </div>
+          <div class="setting-ctl">
+            <span id="acctSubLabel">{{ '已订阅' if subscription else '未订阅' }}</span>
+            <button class="switch" id="acctSubSwitch" type="button" role="switch" aria-checked="{{ 'true' if subscription else 'false' }}" aria-label="邮件订阅开关"></button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <h3>Cookie 偏好</h3>
+            <p>重新选择接受全部 Cookie，或仅保留购物车与登录所必需的 Cookie。</p>
+          </div>
+          <div class="setting-ctl">
+            <button class="acct-btn ghost" id="acctCookieBtn" type="button">重新设置</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/page-account.js') }}"></script>
+{% endblock %}

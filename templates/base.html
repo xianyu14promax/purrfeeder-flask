@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="{{ 'en' if lang == 'en' else 'zh-CN' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ page_title|default('PurrFeeder') }}</title>
+{% set css_key = page_css|default(active_page|default('home')) %}
+{% set active_page = active_page|default('') %}
+{% set cart_count = cart_count|default(0) %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/page-' ~ css_key ~ '.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pf-fixes.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pf-app.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% include 'partials/header.html' %}
+{% block content %}{% endblock %}
+{% include 'partials/footer.html' %}
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.PF_BOOTSTRAP = {{ (bootstrap|default({}))|tojson }};</script>
+<script src="{{ url_for('static', filename='js/pf-store.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pf-app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

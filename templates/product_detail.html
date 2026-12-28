@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% block content %}
+<main class="container" id="productDetail"
+      data-product-id="{{ product.id }}"
+      data-base-price="{{ product.price }}"
+      data-default-color="{{ default_variant.color if default_variant else '' }}"
+      data-default-size="{{ default_variant.size if default_variant else '' }}">
+  <div class="breadcrumb">
+    <a href="{{ url_for('views.home') }}">{{ t.nav_home }}</a><span class="sep">/</span>
+    <a href="{{ url_for('views.products', cat=product.category) }}">{{ t.detail_breadcrumb }}</a><span class="sep">/</span>{{ product.display_name }}
+  </div>
+
+  <div class="detail-grid">
+    <!-- ================= 左列 ================= -->
+    <div class="col-left">
+      <div class="gallery" id="gallery">
+        <img id="heroImg" src="{{ product.images[0].img_url if product.images else product.img_url }}" alt="{{ product.display_name }}">
+        {% if product.id == 1 %}
+        <button class="gallery-video-cta" id="galleryVideoCta" type="button" hidden>▶ 播放防卡粮慢动作</button>
+        {% endif %}
+        {% if product.images|length > 1 %}
+        <div class="thumbs" id="thumbs">
+          {% for im in product.images %}
+            {% if product.id == 1 and loop.last %}
+            <button class="thumb thumb-video" type="button" data-src="{{ im.img_url }}" data-video="1" aria-label="查看防卡粮慢动作视频">▶ 视频</button>
+            {% else %}
+            <button class="thumb {{ 'active' if loop.first else '' }}" type="button" data-src="{{ im.img_url }}" aria-label="查看图片 {{ loop.index }}">
+              <img src="{{ im.img_url }}" alt="{{ im.alt }}">
+            </button>
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      {% if product.id == 1 %}
+      <div class="card demo-card" id="kibbleDemoCard">
+        <h3>防卡粮慢动作演示</h3>
+        <div class="demo-row">
+          <div class="media-stage" id="kibbleStage">
+            <img class="bg" src="{{ url_for('static', filename='images/detail-demo.png') }}" alt="防卡粮慢动作演示画面" loading="lazy">
+            <div class="kibble-flow" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="media-frame">
+              <div class="media-topbar"><span class="media-tag"><i></i>慢动作 · 2×</span></div>
+              <div>
+                <button class="media-play" id="kibblePlay" type="button"><span class="ico">▶</span><span class="lbl">播放防卡粮慢动作</span></button>
+              </div>
+              <div>
+                <div class="media-status"><span id="kibbleStatus">点击播放，查看螺旋出粮全过程</span><span>0s – 4s</span></div>
+                <div class="media-progress"><i id="kibbleBar"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="cutaway">
+            <div class="cutaway-txt">
+              <h4>结构剖面图</h4>
+              <p>电源 2A · 螺旋低速出粮，防卡粮结构</p>
+            </div>
+            <img src="{{ url_for('static', filename='images/detail-cutaway.png') }}" alt="内部结构剖面">
+          </div>
+        </div>
+      </div>
+
+      <div class="card clean-card" id="cleanDemoCard">
+        <h3>易清洗 · 一键拆卸</h3>
+        <div class="clean-row">
+          <div class="media-stage clean-demo-stage" id="cleanStage">
+            <img class="bg" src="{{ url_for('static', filename='images/detail-clean.png') }}" alt="一键拆卸可清洗结构" loading="lazy">
+            <div class="media-frame">
+              <div class="media-topbar"><span class="media-tag"><i></i>清洗演示</span></div>
+              <button class="media-play" id="cleanPlay" type="button"><span class="ico">▶</span><span class="lbl">播放拆卸清洗演示</span></button>
+              <div class="clean-step-text" id="cleanStatus">一键拆卸，粮仓可直接水洗</div>
+            </div>
+          </div>
+          <div>
+            <div class="clean-copy">一键拆卸，<br>轻松清洗</div>
+            <div class="clean-badge" style="margin-top:12px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 2.8v6c0 4.6-3.2 7.9-7.5 9.2-4.3-1.3-7.5-4.6-7.5-9.2v-6L12 3z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>
+              洗碗机适用
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="card">
+        <h3>规格参数</h3>
+        <dl class="spec-grid">
+          {% for label, value in spec_items %}
+          <div class="spec-item"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+          {% endfor %}
+        </dl>
+      </div>
+
+      {% if product.id == 1 and addons %}
+      <div class="addons-block">
+        <h3>配件加购</h3>
+        <div class="addons">
+          {% for a in addons %}
+          <button class="addon" type="button" data-product-id="{{ a.id }}" data-name="{{ a.name }}" data-price="{{ a.price }}" data-img="{{ a.img_url }}" data-variant="加价购">
+            <img src="{{ a.img_url }}" alt="{{ a.name }}">
+            <span>{{ a.name }} · ${{ '%.0f'|format(a.price) }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- ================= 右列 ================= -->
+    <div class="col-right">
+      <div class="card buy-card" id="buyCard"
+           data-default-color="{{ default_variant.color if default_variant else '' }}"
+           data-default-size="{{ default_variant.size if default_variant else '' }}">
+        <h1>{{ product.display_name }}</h1>
+        <div class="price-row">
+          <span class="price-now" id="priceNow">${{ '%.0f'|format(product.price) }}</span>
+          {% if product.origin_price %}<span class="price-origin">${{ '%.0f'|format(product.origin_price) }}</span>{% endif %}
+          {% if product.id == 1 %}<span class="pill">早鸟价 · 立省 $20</span>{% endif %}
+          <span class="stock" id="stockText">{{ '库存充足' if product.stock > 20 else '仅剩 ' ~ product.stock ~ ' 件' }}</span>
+        </div>
+
+        {% if colors or sizes %}
+        <div class="opts" aria-label="选择颜色和容量">
+          {% for c in colors %}
+          <button class="opt-color {{ 'active' if c == default_variant.color else '' }}" type="button" data-color="{{ c }}" aria-pressed="{{ 'true' if c == default_variant.color else 'false' }}">
+            <span class="swatch" style="background:{{ '#36585d' if c == '深青绿' else '#f2f0ed' }}"></span>{{ c }}
+          </button>
+          {% endfor %}
+          {% for s in sizes %}
+          <button class="opt-size {{ 'active' if s == default_variant.size else '' }}" type="button" data-size="{{ s }}" aria-pressed="{{ 'true' if s == default_variant.size else 'false' }}">{{ s }}</button>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <p class="detail-desc">{{ product.description }}</p>
+
+        <div class="actions">
+          <button class="btn-cart" id="addCart" type="button">{{ t.detail_add_cart }}</button>
+          <button class="btn-buy" id="buyNow" type="button">{{ t.detail_buy_now }}</button>
+        </div>
+        <div class="trust-row" aria-label="认证与隐私保障">
+          <span class="trust-chip-sm"><b>FCC</b> 认证</span>
+          <span class="trust-chip-sm"><b>FDA</b> 认证</span>
+          <span class="trust-chip-sm"><b>专利</b> US9988765</span>
+          <span class="trust-chip-sm"><b>端到端</b> 加密</span>
+        </div>
+      </div>
+
+      <div class="right-grid">
+        <div class="card">
+          <h3>核心卖点</h3>
+          <div class="mini-tiles">
+            <div class="mini">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="9" cy="10" r="1.2"/><circle cx="15" cy="10" r="1.2"/><path d="M8.5 15.2c1 .9 2.1 1.3 3.5 1.3s2.5-.4 3.5-1.3"/></svg>
+              </span>
+              <div>
+                {% if product.id == 1 %}
+                <h4>AI 识别每只宠物</h4><p>逐餐识别面孔，记录每只吃了多少</p>
+                {% else %}
+                <h4>定时定量</h4><p>按计划自动出粮，外出也放心</p>
+                {% endif %}
+              </div>
+            </div>
+            <div class="mini">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.6-7 9.5-4.1-1.9-7-5.2-7-9.5V6l7-3z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>
+              </span>
+              <div>
+                {% if product.category == 'consumables' %}
+                <h4>密封保鲜</h4><p>独立密封包装，开袋后不易受潮</p>
+                {% else %}
+                <h4>易拆清洗</h4><p>粮仓与食盆可拆下清洗，无死角</p>
+                {% endif %}
+              </div>
+            </div>
+            <div class="mini">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 4.4-3.4 8-8 9-4.6-1-8-4.6-8-9V6l8-4Z"/><path d="m8.5 12 2.3 2.3 4.7-4.6"/></svg>
+              </span>
+              <div>
+                <h4>安心材质</h4><p>食品级接触材质，日常使用更放心</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% if product.id == 1 %}
+        <div class="card privacy-card" id="privacyCard">
+          <h3>隐私模式</h3>
+          <div class="privacy-panel">
+            <div class="privacy-copy">
+              <div class="switch-row">
+                <button class="switch" id="privacySwitch" type="button" role="switch" aria-checked="{{ 'true' if privacy_mode else 'false' }}" aria-label="隐私模式开关"></button>
+                <span class="switch-label" id="privacyLabel">{{ '已开启' if privacy_mode else '已关闭' }}</span>
+              </div>
+              <p id="privacyDesc">开启后摄像头仅在本地识别宠物，画面不上传云端；App 只展示进食量等必要数据。</p>
+            </div>
+            <div class="privacy-phone" aria-hidden="true">
+              <div class="privacy-screen">
+                <div class="ps-head"><b>隐私模式</b><span id="psState">{{ 'ON' if privacy_mode else 'OFF' }}</span></div>
+                <div class="privacy-preview"><span class="cam"></span><span id="psPreviewText">{{ '本地识别中' if privacy_mode else '云端识别中' }}</span></div>
+                <div class="ps-line"></div>
+                <div class="ps-line short"></div>
+                <div class="ps-status" id="psStatus">{{ '画面不上传云端' if privacy_mode else '云端加密传输中' }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column: 1 / -1">
+          <h3>App 操作演示</h3>
+          <div class="app-demo" id="appDemo">
+            <img class="app-shot" src="{{ url_for('static', filename='images/app-all.png') }}" alt="App 界面：多宠数据、喂食计划、卡粮提醒" loading="lazy">
+            <div class="app-demo-bar">
+              <button type="button" id="appPlay"><span class="ico">▶</span><span class="lbl">播放 App 操作演示</span></button>
+              <div class="app-demo-status" id="appStatus">点击播放，查看 <b>多宠数据</b> · 喂食计划 · 卡粮提醒</div>
+            </div>
+          </div>
+          <div class="app-labels" id="appLabels"><span class="active">多宠数据</span><span>喂食计划</span><span>卡粮提醒</span></div>
+        </div>
+        {% endif %}
+
+        {% if product.reviews %}
+        <div class="card review-card">
+          <h3>用户评价</h3>
+          <div class="review-stars">
+            {% for _ in range(5) %}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1L12 2z"/></svg>{% endfor %}
+            <b>{{ '%.1f'|format(product.rating) }} / 5</b>
+          </div>
+          <p class="review-text">“{{ product.reviews[0].text }}”</p>
+          <div class="review-author-line">{{ product.reviews[0].author }} · {{ product.reviews[0].location }} · {{ product.reviews[0].variant_label }}</div>
+        </div>
+        {% endif %}
+
+        <div class="card faq-list">
+          <h3>常见问题</h3>
+          {% if product.id == 1 %}
+          <p><q>问：会卡粮吗？</q> 答：螺旋低速出粮配合红外感应，粮仓空了或出粮异常会在 App 提醒。</p>
+          <p><q>问：如何清洗？</q> 答：一键拆卸粮仓与食盆，可水洗，也支持放入洗碗机。</p>
+          <p><q>问：隐私如何保障？</q> 答：支持隐私模式，画面只在本地识别；数据传输采用端到端加密。</p>
+          {% else %}
+          <p><q>问：适配 PurrFeeder 喂食器吗？</q> 答：主机与配件按型号匹配，下单前可在商品列表按品类筛选。</p>
+          <p><q>问：多久发货？</q> 答：北美海外仓 2–3 个工作日发货，发货后可在账户页查看物流追踪。</p>
+          {% endif %}
+        </div>
+
+        <div class="card ship-card">
+          <h3>物流与退换</h3>
+          <p><b>物流：</b>北美直邮 5–7 个工作日，海外仓 2–3 个工作日；发货后可在账户页查看物流追踪。</p>
+          <p><b>退换：</b>30 天无理由退换，两年质保。<a href="{{ url_for('views.policy') }}#returns">查看退换政策</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if product.related %}
+  <section class="related-section" aria-label="{{ t.detail_related }}">
+    <h2 class="section-title">{{ t.detail_related }}</h2>
+    <div class="product-grid related-grid">
+      {% for r in product.related %}
+      <article class="card">
+        <a class="card-img" href="{{ r.url }}"><img src="{{ r.img_url }}" alt="{{ r.display_name }}" loading="lazy"></a>
+        <a class="card-title" href="{{ r.url }}">{{ r.display_name }}</a>
+        <div class="card-price">${{ '%.2f'|format(r.price) }}</div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/page-product-detail.js') }}"></script>
+{% endblock %}

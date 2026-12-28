@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+data/*.db
+data/*.db-journal
+tests/_e2e_shots/
